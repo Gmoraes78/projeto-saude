@@ -14,6 +14,13 @@ Web app para acompanhar treinos de calistenia e corrida e a ingestão de caloria
 - Modo claro e escuro
 - Backup em `.json`
 
+## Como publicar (GitHub Pages)
+
+1. Deixe `index.html`, `manifest.webmanifest`, `sw.js`, `icon-192.png` e `icon-512.png` na raiz do repositório.
+2. Abra **Settings → Pages**.
+3. Em **Source**, escolha **Deploy from a branch**, depois `main` e `/ (root)`.
+4. Acesse `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+
 ## Primeiros passos
 
 1. Em **Ajustes**, defina a data de início do programa.
@@ -31,13 +38,12 @@ Web app para acompanhar treinos de calistenia e corrida e a ingestão de caloria
 
 ## Limitações
 
-- Precisa de internet para vídeos, fontes e estimativa por IA.
-- Ainda não funciona como aplicativo instalável offline.
+- Instalável como PWA. Após o primeiro acesso, funciona offline, exceto vídeos e estimativa por IA.
 - As calorias estimadas são aproximações.
 
 ## Próximos passos
 
-- [ ] Instalação e uso offline (PWA)
+- [x] Instalação e uso offline (PWA)
 - [ ] Sincronização entre aparelhos
 - [ ] Evolução para um aplicativo completo
 

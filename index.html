@@ -32,11 +32,15 @@ header{display:flex;gap:12px;align-items:center}header h1{margin:0}svg{width:22p
 [data-theme=dark] #fab{color:#1a1008}#fab[hidden],#timer[hidden],#mini:empty{display:none}#min{margin-left:auto}body.mini{padding-bottom:90px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d9480f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <header><button id="burger" onclick="menu(true)" aria-label="Abrir menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><h1 id="titulo">Treino</h1></header>
 <div id="shade" hidden onclick="menu(false)"></div>
-<aside id="menu"><h2>Projeto Saúde</h2><nav id="nav"></nav><button id="tema" onclick="tema()"></button></aside>
+<aside id="menu"><h2>Projeto Saúde</h2><nav id="nav"></nav><button id="tema" onclick="tema()"></button><button id="inst" onclick="instalar()" style="width:100%;margin-top:8px" hidden>Instalar app</button></aside>
 <main id="app"><p class="card">O JavaScript não rodou neste visualizador, por isso o treino não apareceu. Libere os scripts no navegador (ícone do leão no Brave) ou abra o arquivo em outro app.</p></main>
 <aside id="drawer" hidden></aside>
 <div id="timer">
@@ -204,6 +208,11 @@ const open=$('app').querySelector('details')?.open;
 $('app').innerHTML=tab=='dia'?cal()+session():tab=='kcal'?food():tab=='prog'?prog():tab=='guia'?guide():cfg()+cfgIA();
 if(open&&tab=='dia'&&$('app').querySelector('details'))$('app').querySelector('details').open=true;
 if($('pace')){const r=S.days[sel]?.run;if(r&&r.min)runF('min',r.min)}}
+let convite;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();convite=e;$('inst').hidden=false});
+addEventListener('appinstalled',()=>$('inst').hidden=true);
+function instalar(){if(convite){convite.prompt();convite=null;$('inst').hidden=true}}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('auto').checked=S.auto;aplicaTema();timerUI(!!S.hideT);
 for(const [el,l,a] of [['iso','Isometria',[12,15,20,30,45]],['rest','Descanso',[45,60,90,120,150]]])$(el).innerHTML=`<span class="mut">${l}</span>`+a.map(s=>`<button onclick="go(${s})">${s}s</button>`).join('');
 draw();
