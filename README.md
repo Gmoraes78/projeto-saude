@@ -14,6 +14,12 @@ Web app para acompanhar treinos de calistenia e corrida e a ingestão de caloria
 - Modo claro e escuro
 - Backup em `.json`
 
+## Como publicar (GitHub Pages)
+
+1. Deixe `index.html` na raiz do repositório.
+2. Abra **Settings → Pages**.
+3. Em **Source**, escolha **Deploy from a branch**, depois `main` e `/ (root)`.
+4. Acesse `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
 
 ## Primeiros passos
 
@@ -25,7 +31,7 @@ Web app para acompanhar treinos de calistenia e corrida e a ingestão de caloria
 
 - Treinos, refeições e chave da API ficam no armazenamento local do navegador. Eles não são sincronizados entre aparelhos.
 - Para trocar de aparelho, exporte o backup e importe no outro.
-- A avaliação inicial está criptografada no arquivo (AES-GCM) e exige senha.
+- O código publicado não contém dados pessoais.
 - Fotos e descrições enviadas para estimativa vão para o Google. No nível gratuito, podem ser usadas para melhorar os produtos dele.
 
 **Nunca envie ao repositório:** backups `.json`, chaves de API, senhas ou capturas de tela com dados pessoais.
