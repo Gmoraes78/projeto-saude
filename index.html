@@ -148,10 +148,13 @@ function stopT(){clearInterval(tick);$('clock').textContent='00:00';$('mini').te
 let fd=iso(new Date()),foto='',thumb='';
 const num=v=>Math.max(0,Math.round(+v||0));
 const chave=()=>{try{return localStorage.getItem('geminiKey')||''}catch(e){return''}};
+function agua(){const ml=num(S.water?.[fd]),meta=num(S.aguaMeta)||2000;return`<h3>💧 Água: ${ml} de ${meta} ml</h3><progress max="${meta}" value="${ml}" style="width:100%"></progress><div class="row">${[200,300,500].map(v=>`<button onclick="bebe(${v})">+${v} ml</button>`).join('')}<button onclick="bebe(-200)">−200 ml</button></div><label class="mut">Meta diária (ml)<input type="number" min="0" step="100" value="${meta}" onchange="S.aguaMeta=num(this.value);save();$('agua').innerHTML=agua()"></label>`}
+function bebe(v){S.water=S.water||{};S.water[fd]=Math.max(0,num(S.water[fd])+v);save();$('agua').innerHTML=agua()}
 function food(){foto=thumb='';const L=S.food?.[fd]||[],sum=k=>L.reduce((t,x)=>t+num(x[k]),0),meta=num(S.meta);
 const dias=[...Array(7)].map((_,i)=>iso(add(dt(fd),-i))).map(k=>[k,(S.food?.[k]||[]).reduce((t,x)=>t+num(x.kcal),0)]);
 return`<label>Dia<input type="date" value="${fd}" onchange="if(this.value){fd=this.value;draw()}"></label>
 <div class="card"><h2>${sum('kcal')} kcal${meta?' de '+meta:''}</h2>${meta?`<progress max="${meta}" value="${sum('kcal')}" style="width:100%"></progress>`:''}<div class="mut">Proteína ${sum('p')} g, carboidrato ${sum('c')} g, gordura ${sum('g')} g. Valores estimados.</div></div>
+<div class="card run" id="agua">${agua()}</div>
 <div class="card"><h3>Adicionar refeição</h3><label>Refeição<select id="ft">${['Café da manhã','Almoço','Lanche','Jantar','Pré ou pós-treino'].map(x=>`<option>${x}</option>`).join('')}</select></label>
 <label>Foto do prato<input type="file" accept="image/*" onchange="lerFoto(this.files[0])"></label><img id="fp" alt="Prévia da foto" hidden style="max-width:100%;border-radius:10px">
 <label>Descrição<textarea id="fdesc" rows="3" placeholder="Ex.: prato cheio de arroz e feijão, um bife médio, salada"></textarea></label>
@@ -167,14 +170,15 @@ function cfgIA(){return`<div class="card"><h3>IA e meta de calorias</h3><p class
 <label>Meta diária em kcal (opcional)<input type="number" min="0" value="${num(S.meta)||''}" onchange="S.meta=num(this.value);save()"></label></div>`}
 function guardaChave(v){v=v.trim();try{v?localStorage.setItem('geminiKey',v):localStorage.removeItem('geminiKey');navigator.storage?.persist?.();$('key').value=v;$('kmsg').textContent=v?'Chave salva.':'Chave apagada.'}catch(e){$('kmsg').textContent='Este navegador não permitiu salvar a chave.'}}
 async function lerFoto(f){if(!f)return;try{const b=await createImageBitmap(f),jpg=m=>{const c=document.createElement('canvas'),r=Math.min(1,m/Math.max(b.width,b.height));c.width=b.width*r;c.height=b.height*r;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)};foto=jpg(1024);thumb=jpg(160);$('fp').src=foto;$('fp').hidden=false}catch(e){$('fmsg').textContent='Não consegui abrir essa imagem. Tente uma foto JPG ou PNG.'}}
+async function gemini(parts){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model||'gemini-3.5-flash-lite')}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':chave()},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
+if(!r.ok)throw r.status;return JSON.parse((await r.json()).candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text).join(''))}
 async function estimar(){const msg=$('fmsg'),desc=$('fdesc').value.trim(),btn=$('fia');
 if(!chave())return msg.textContent='Salve sua chave em Ajustes, pelo menu lateral.';
 if(!foto&&!desc)return msg.textContent='Envie uma foto ou descreva a refeição.';
 const parts=[{text:'Estime a refeição (comida brasileira). Use a foto e a descrição; suponha porções visíveis ou usuais. Responda só JSON: {"descricao":"itens e porções supostas","kcal":0,"proteina":0,"carbo":0,"gordura":0}. Se não houver comida, kcal 0 e explique em descricao. Descrição do usuário: '+desc}];
 if(foto)parts.push({inline_data:{mime_type:'image/jpeg',data:foto.split(',')[1]}});
 btn.disabled=true;msg.textContent='Analisando…';
-try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model||'gemini-3.5-flash-lite')}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':chave()},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
-if(!r.ok)throw r.status;const o=JSON.parse((await r.json()).candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text).join(''));
+try{const o=await gemini(parts);
 if(!btn.isConnected)return;
 $('fdesc').value=(desc?desc+'. ':'')+'IA: '+o.descricao;$('fk').value=num(o.kcal);$('fpt').value=num(o.proteina);$('fc').value=num(o.carbo);$('fg').value=num(o.gordura);msg.textContent='Confira e ajuste os valores antes de salvar.'}
 catch(e){msg.textContent=e==429?'Limite gratuito atingido. Espere um pouco e tente de novo.':e==400||e==403?'Pedido recusado. Confira a chave e o modelo.':'Não foi possível estimar ('+(typeof e=='number'?'erro '+e:'sem conexão ou resposta inválida')+'). Você pode preencher à mão.'}
@@ -192,8 +196,24 @@ for(const [k,d] of Object.entries(S.days)){const inM=k.startsWith(mo),inW=k>=wk&
 for(let k=now;k>=S.start;k=iso(add(dt(k),-1))){const p=plan(k);if(p.c<0&&p.r<0)continue;if(stat(k)=='d')streak++;else if(k!=now)break}
 return`<div class="card"><h3>Aderência</h3><p>Treinos concluídos: ${a} na semana, ${b} no mês<br>Sequência atual: ${streak}<br>Corrida: ${km.toFixed(1)} km na semana; ${kmm.toFixed(1)} km e ${min} min no mês</p></div>`}
 const BF=[['d','Data','date'],['peso','Peso (kg)'],['pgc','PGC (%)'],['mme','Músculo (kg)'],['gord','Gordura (kg)'],['visc','Visceral']];
-function addBio(f){const o={};BF.forEach(([k])=>o[k]=f[k].value);S.bio.push(o);S.bio.sort((a,b)=>a.d.localeCompare(b.d));save();draw()}
-function prog(){return stats()+`<div class="card"><h3>Bioimpedância InBody</h3><div class="scroll"><table><tr>${BF.map(x=>`<th>${x[1]}</th>`).join('')}</tr>${S.bio.map(o=>`<tr>${BF.map(([k])=>`<td>${esc(k=='d'?String(o.d).split('-').reverse().join('/'):o[k])}</td>`).join('')}</tr>`).join('')}</table></div><form onsubmit="addBio(this);return false"><div class="row">${BF.map(([k,l,t])=>`<label>${l}<input name="${k}" type="${t||'number'}" step="any" required></label>`).join('')}</div><button>Salvar avaliação</button></form></div>
+let analise='';
+const arqURL=d=>'arquivo-avaliacao-'+d;
+async function analisar(f){const m=$('bmsg'),arq=$('barq').files[0];
+if(!chave())return m.textContent='Salve sua chave em Ajustes.';
+if(!arq||!/^(image\/|application\/pdf)/.test(arq.type)||arq.size>1e7)return m.textContent='Escolha um PDF ou uma foto de até 10 MB.';
+$('bia').disabled=true;m.textContent='Analisando…';
+try{const data=await new Promise((ok,no)=>{const l=new FileReader();l.onload=()=>ok(l.result.split(',')[1]);l.onerror=no;l.readAsDataURL(arq)});
+const o=await gemini([{text:'Leia esta avaliação física. Responda só JSON: {"d":"AAAA-MM-DD","peso":0,"pgc":0,"mme":0,"gord":0,"visc":0,"analise":""}. Use "" no que não constar; não invente. Em analise, até 90 palavras em português: evolução em relação ao histórico e pontos de atenção, sem diagnóstico. Histórico: '+JSON.stringify(S.bio.map(({analise,arq,...x})=>x))},{inline_data:{mime_type:arq.type,data}}]);
+if(!f.isConnected)return;
+BF.forEach(([k])=>f[k].value=o[k]??'');analise=String(o.analise||'');$('bres').textContent=analise;m.textContent='Confira os valores com o documento e toque em Salvar.'}
+catch(e){m.textContent=e==429?'Limite gratuito atingido. Tente mais tarde.':'Não foi possível analisar. Confira a conexão e a chave, ou preencha à mão.'}
+$('bia').disabled=false}
+async function addBio(f){const o={},arq=$('barq').files[0];BF.forEach(([k])=>o[k]=f[k].value);if(analise)o.analise=analise;
+if(arq)try{await(await caches.open('arquivos-saude')).put(arqURL(o.d),new Response(arq));o.arq=arq.type}catch(e){alert('Os valores serão salvos, mas não foi possível guardar o arquivo.')}
+S.bio.push(o);S.bio.sort((a,b)=>a.d.localeCompare(b.d));analise='';save();draw()}
+async function baixar(i){const o=S.bio[i];try{const r=await(await caches.open('arquivos-saude')).match(arqURL(o.d));if(!r)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await r.blob()],{type:o.arq}));a.download='avaliacao-'+o.d+'.'+(o.arq.split('/')[1]||'pdf');a.click()}catch(e){alert('Arquivo não encontrado neste aparelho.')}}
+function delBio(i){if(confirm('Excluir esta avaliação?')){S.bio.splice(i,1);save();draw()}}
+function prog(){analise='';return stats()+`<div class="card"><h3>Bioimpedância InBody</h3><div class="scroll"><table><tr>${BF.map(x=>`<th>${x[1]}</th>`).join('')}</tr>${S.bio.map(o=>`<tr>${BF.map(([k])=>`<td>${esc(k=='d'?String(o.d).split('-').reverse().join('/'):o[k])}</td>`).join('')}</tr>`).join('')}</table></div><form onsubmit="addBio(this);return false"><h3>Nova avaliação</h3><label>Arquivo (PDF ou foto)<input id="barq" type="file" accept="application/pdf,image/*"></label><div class="row"><button type="button" id="bia" onclick="analisar(this.form)">✨ Analisar com IA</button></div><p class="mut">A análise envia o documento ao Google, que no nível gratuito pode usar o conteúdo. Cubra nome e outros identificadores antes de enviar.</p><p id="bmsg" class="warn" role="status"></p><p id="bres"></p><div class="row">${BF.map(([k,l,t])=>`<label>${l}<input name="${k}" type="${t||'number'}" step="any" ${k=='d'||k=='peso'?'required':''}></label>`).join('')}</div><button>Salvar avaliação</button></form>${S.bio.map((o,i)=>`<div class="row"><b>${esc(String(o.d).split('-').reverse().join('/'))}</b>${o.arq?`<button onclick="baixar(${i})">Baixar arquivo</button>`:''}<button onclick="delBio(${i})">Excluir</button></div>${o.analise?`<p class="mut">${esc(o.analise)}</p>`:''}`).join('')}</div>
 `}
 function cfg(){return`<div class="card"><h3>Programa</h3><label>Início do Mês 1<input type="date" value="${S.start}" onchange="if(this.value){S.start=this.value;save();draw()}"></label><label>Mês do treino<select onchange="S.month=+this.value;save();draw()">${[0,1,2,3,4].map(i=>`<option value="${i}" ${S.month==i?'selected':''}>${i?'Mês '+i:'Automático (4 semanas por mês)'}</option>`).join('')}</select></label><p class="mut">Avance de mês só quando a técnica permitir. O Mês 4 dura de 4 a 6 semanas. Dias já registrados mantêm o mês em que foram feitos.</p><label>Grade semanal<select onchange="S.grid=this.value;save();draw()"><option value="tts">Calistenia Ter/Qui/Sáb</option><option value="mwf" ${S.grid=='mwf'?'selected':''}>Calistenia Seg/Qua/Sex (corrida Ter/Qui/Sáb)</option></select></label><p><label><input type="checkbox" ${S.deload?'checked':''} onchange="S.deload=this.checked;save();draw()"> Semana de deload (cerca de 40% menos séries, por 1 semana)</label></p></div>
 <div class="card"><h3>Backup</h3><div class="row"><button onclick="exp()">Exportar backup (.json)</button><label>Importar backup (.json)<input type="file" accept=".json" onchange="imp(this.files[0])"></label></div></div>`}
