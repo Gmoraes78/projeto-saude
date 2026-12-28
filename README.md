@@ -14,12 +14,6 @@ Web app para acompanhar treinos de calistenia e corrida e a ingestão de caloria
 - Modo claro e escuro
 - Backup em `.json`
 
-## Como publicar (GitHub Pages)
-
-1. Deixe `index.html` na raiz do repositório.
-2. Abra **Settings → Pages**.
-3. Em **Source**, escolha **Deploy from a branch**, depois `main` e `/ (root)`.
-4. Acesse `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
 
 ## Primeiros passos
 
