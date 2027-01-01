@@ -6,7 +6,7 @@
 <title>Projeto Saúde</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--line:#dde2ea;--txt:#1f2937;--mut:#5b6678;--cal:#d9480f;--run:#1971c2;--ok:#2b8a3e;--soft:#fff0e6;color-scheme:light}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Figtree,Roboto,system-ui,sans-serif;padding-bottom:190px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Outfit,Roboto,system-ui,sans-serif;padding-bottom:190px}
 main,header{max-width:760px;margin:auto;padding:12px}h1{font-size:1.4rem;margin:4px 0}h2{font-size:1.15rem}h3{font-size:1rem;margin:0}
 button,input,select,textarea,.btn{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}
 button,.btn{cursor:pointer;text-decoration:none;display:inline-block}input,select,textarea{width:100%;background:var(--bg)}input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
@@ -30,10 +30,24 @@ header{display:flex;gap:12px;align-items:center}header h1{margin:0}svg{width:22p
 [data-theme=dark] .on{color:#1a1008}[data-theme=dark] .warn{color:#ffc078}[data-theme=dark] .grid .d{background:#1e5c33}[data-theme=dark] .grid .p{background:#6b5012}
 #fab{position:fixed;z-index:4;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:center;min-width:56px;height:56px;border-radius:28px;background:var(--cal);color:#fff;border:0;font-weight:800;box-shadow:0 4px 14px #0004}
 [data-theme=dark] #fab{color:#1a1008}#fab[hidden],#timer[hidden],#mini:empty{display:none}#min{margin-left:auto}body.mini{padding-bottom:90px}
+/* Visual comercial: apague este bloco para voltar ao anterior */
+:root{--bg:#f6f7f9;--cal:#1552f0;--run:#0d9488;--soft:#e8efff;--chip:#eef0f5;--txt:#14161c}
+:root[data-theme=dark]{--bg:#0f1116;--card:#1a1d25;--cal:#6d9bff;--run:#2dd4bf;--soft:#1e2a4a;--chip:#272b36;--txt:#f2f4f8}
+[data-theme=dark] .on,[data-theme=dark] #fab{color:#081430}
+h1{font-weight:800;text-transform:uppercase;font-size:1.25rem}h2{font-weight:800}
+button,.btn{background:var(--chip);border:0;border-radius:999px;padding:10px 16px;font-weight:500}.on{background:var(--cal)}
+input,select,textarea{background:var(--chip);border:0;border-radius:14px}
+.card,details{border:0;border-radius:20px;padding:18px;box-shadow:0 4px 18px #1420400d}
+.card.run{border:0}.card.done{background:var(--card);box-shadow:inset 0 0 0 2px var(--ok)}
+.grid button{border-radius:14px;padding:4px 0;background:transparent}.grid .d{background:#c3ecce}.grid .p{background:#ffe3a3}[data-theme=dark] .grid .d{background:#1e5c33}[data-theme=dark] .grid .p{background:#6b5012}
+.grid .sel{outline:0;box-shadow:inset 0 0 0 2px var(--cal);color:var(--cal);font-weight:800}
+progress{appearance:none;height:8px;border:0;border-radius:8px;overflow:hidden;background:var(--chip)}progress::-webkit-progress-bar{background:var(--chip)}progress::-webkit-progress-value{background:var(--cal)}
+.card>.row:first-child{gap:4px}.card>.row:first-child button{padding:8px 12px}.card>.row:first-child h3{font-size:.95rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.tiles b{display:block;font-size:1.8rem;font-weight:800;color:var(--cal)}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#d9480f">
+<meta name="theme-color" content="#1552f0">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -170,7 +184,11 @@ function cfgIA(){return`<div class="card"><h3>IA e meta de calorias</h3><p class
 <label>Meta diária em kcal (opcional)<input type="number" min="0" value="${num(S.meta)||''}" onchange="S.meta=num(this.value);save()"></label></div>`}
 function guardaChave(v){v=v.trim();try{v?localStorage.setItem('geminiKey',v):localStorage.removeItem('geminiKey');navigator.storage?.persist?.();$('key').value=v;$('kmsg').textContent=v?'Chave salva.':'Chave apagada.'}catch(e){$('kmsg').textContent='Este navegador não permitiu salvar a chave.'}}
 async function lerFoto(f){if(!f)return;try{const b=await createImageBitmap(f),jpg=m=>{const c=document.createElement('canvas'),r=Math.min(1,m/Math.max(b.width,b.height));c.width=b.width*r;c.height=b.height*r;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)};foto=jpg(1024);thumb=jpg(160);$('fp').src=foto;$('fp').hidden=false}catch(e){$('fmsg').textContent='Não consegui abrir essa imagem. Tente uma foto JPG ou PNG.'}}
-async function gemini(parts){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model||'gemini-3.5-flash-lite')}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':chave()},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
+async function gemini(parts){const principal=S.model||'gemini-3.5-flash-lite';let r;
+for(const [modelo,espera] of [[principal,0],[principal,2000],['gemini-3.1-flash-lite',3000]]){
+await new Promise(ok=>setTimeout(ok,espera));
+r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':chave()},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
+if(r.status!=500&&r.status!=503)break}
 if(!r.ok)throw r.status;return JSON.parse((await r.json()).candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text).join(''))}
 async function estimar(){const msg=$('fmsg'),desc=$('fdesc').value.trim(),btn=$('fia');
 if(!chave())return msg.textContent='Salve sua chave em Ajustes, pelo menu lateral.';
@@ -181,7 +199,7 @@ btn.disabled=true;msg.textContent='Analisando…';
 try{const o=await gemini(parts);
 if(!btn.isConnected)return;
 $('fdesc').value=(desc?desc+'. ':'')+'IA: '+o.descricao;$('fk').value=num(o.kcal);$('fpt').value=num(o.proteina);$('fc').value=num(o.carbo);$('fg').value=num(o.gordura);msg.textContent='Confira e ajuste os valores antes de salvar.'}
-catch(e){msg.textContent=e==429?'Limite gratuito atingido. Espere um pouco e tente de novo.':e==400||e==403?'Pedido recusado. Confira a chave e o modelo.':'Não foi possível estimar ('+(typeof e=='number'?'erro '+e:'sem conexão ou resposta inválida')+'). Você pode preencher à mão.'}
+catch(e){msg.textContent=e==503?'O Gemini está sobrecarregado. Tente de novo em alguns minutos ou preencha à mão.':e==429?'Limite gratuito atingido. Espere um pouco e tente de novo.':e==400||e==403?'Pedido recusado. Confira a chave e o modelo.':'Não foi possível estimar ('+(typeof e=='number'?'erro '+e:'sem conexão ou resposta inválida')+'). Você pode preencher à mão.'}
 btn.disabled=false}
 function addFood(){const desc=$('fdesc').value.trim(),k=$('fk').value;if(!desc&&!thumb&&!k)return $('fmsg').textContent='Adicione uma foto, descrição ou as calorias.';
 S.food=S.food||{};(S.food[fd]=S.food[fd]||[]).push({t:$('ft').value,desc,kcal:k===''?'':num(k),p:num($('fpt').value),c:num($('fc').value),g:num($('fg').value),th:thumb});save();draw()}
@@ -194,7 +212,7 @@ function timerUI(h){S.hideT=h;save();$('timer').hidden=h;$('fab').hidden=!h;docu
 function stats(){const now=iso(new Date()),wk=iso(add(dt(now),-dt(now).getDay())),mo=now.slice(0,7);let a=0,b=0,km=0,kmm=0,min=0,streak=0;
 for(const [k,d] of Object.entries(S.days)){const inM=k.startsWith(mo),inW=k>=wk&&k<=now;if(stat(k)=='d'){if(inW)a++;if(inM)b++}if(inM){kmm+=+d.run.km||0;min+=+d.run.min||0}if(inW)km+=+d.run.km||0}
 for(let k=now;k>=S.start;k=iso(add(dt(k),-1))){const p=plan(k);if(p.c<0&&p.r<0)continue;if(stat(k)=='d')streak++;else if(k!=now)break}
-return`<div class="card"><h3>Aderência</h3><p>Treinos concluídos: ${a} na semana, ${b} no mês<br>Sequência atual: ${streak}<br>Corrida: ${km.toFixed(1)} km na semana; ${kmm.toFixed(1)} km e ${min} min no mês</p></div>`}
+return`<div class="card tiles"><div><b>${a}</b>na semana</div><div><b>${b}</b>no mês</div><div><b>${streak}</b>em sequência</div></div><div class="card"><h3>Corrida</h3>${km.toFixed(1)} km na semana; ${kmm.toFixed(1)} km e ${min} min no mês</div>`}
 const BF=[['d','Data','date'],['peso','Peso (kg)'],['pgc','PGC (%)'],['mme','Músculo (kg)'],['gord','Gordura (kg)'],['visc','Visceral']];
 let analise='';
 const arqURL=d=>'arquivo-avaliacao-'+d;
@@ -206,7 +224,7 @@ try{const data=await new Promise((ok,no)=>{const l=new FileReader();l.onload=()=
 const o=await gemini([{text:'Leia esta avaliação física. Responda só JSON: {"d":"AAAA-MM-DD","peso":0,"pgc":0,"mme":0,"gord":0,"visc":0,"analise":""}. Use "" no que não constar; não invente. Em analise, até 90 palavras em português: evolução em relação ao histórico e pontos de atenção, sem diagnóstico. Histórico: '+JSON.stringify(S.bio.map(({analise,arq,...x})=>x))},{inline_data:{mime_type:arq.type,data}}]);
 if(!f.isConnected)return;
 BF.forEach(([k])=>f[k].value=o[k]??'');analise=String(o.analise||'');$('bres').textContent=analise;m.textContent='Confira os valores com o documento e toque em Salvar.'}
-catch(e){m.textContent=e==429?'Limite gratuito atingido. Tente mais tarde.':'Não foi possível analisar. Confira a conexão e a chave, ou preencha à mão.'}
+catch(e){m.textContent=e==503?'O Gemini está sobrecarregado. Tente de novo em alguns minutos.':e==429?'Limite gratuito atingido. Tente mais tarde.':'Não foi possível analisar. Confira a conexão e a chave, ou preencha à mão.'}
 $('bia').disabled=false}
 async function addBio(f){const o={},arq=$('barq').files[0];BF.forEach(([k])=>o[k]=f[k].value);if(analise)o.analise=analise;
 if(arq)try{await(await caches.open('arquivos-saude')).put(arqURL(o.d),new Response(arq));o.arq=arq.type}catch(e){alert('Os valores serão salvos, mas não foi possível guardar o arquivo.')}
@@ -225,7 +243,7 @@ function menu(o){$('menu').classList.toggle('open',o);$('shade').hidden=!o}
 function ir(k){tab=k;menu(false);draw();scrollTo(0,0)}
 function draw(){$('nav').innerHTML=PG.map(([k,l,i])=>`<button class="${tab==k?'on':''}" onclick="ir('${k}')"><svg viewBox="0 0 24 24"><path d="${i}"/></svg>${l}</button>`).join('');$('titulo').textContent=PG.find(x=>x[0]==tab)[1];
 const open=$('app').querySelector('details')?.open;
-$('app').innerHTML=tab=='dia'?cal()+session():tab=='kcal'?food():tab=='prog'?prog():tab=='guia'?guide():cfg()+cfgIA();
+$('app').innerHTML=tab=='dia'?'<div class="card">'+cal()+'</div>'+session():tab=='kcal'?food():tab=='prog'?prog():tab=='guia'?guide():cfg()+cfgIA();
 if(open&&tab=='dia'&&$('app').querySelector('details'))$('app').querySelector('details').open=true;
 if($('pace')){const r=S.days[sel]?.run;if(r&&r.min)runF('min',r.min)}}
 let convite;
